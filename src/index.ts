@@ -1,0 +1,186 @@
+#!/usr/bin/env node
+
+import { Server } from "@modelcontextprotocol/sdk/server/index.js";
+import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import {
+  CallToolRequestSchema,
+  ListToolsRequestSchema,
+} from "@modelcontextprotocol/sdk/types.js";
+
+import type { NetSuiteConfig, ToolResponse } from "./types/index.js";
+import { toolSchemas } from "./schemas/tool-schemas.js";
+import { NetSuiteClient, NetSuiteError } from "./client/netsuite-client.js";
+import { handleRecordRequest } from "./handlers/record-handler.js";
+import { handleQueryRequest } from "./handlers/query-handler.js";
+import { handleSearchRequest } from "./handlers/search-handler.js";
+import { handleMetadataRequest } from "./handlers/metadata-handler.js";
+
+function loadConfig(): NetSuiteConfig {
+  const required = [
+    ["NETSUITE_ACCOUNT_ID", "accountId"],
+    ["NETSUITE_CONSUMER_KEY", "consumerKey"],
+    ["NETSUITE_CONSUMER_SECRET", "consumerSecret"],
+    ["NETSUITE_TOKEN_ID", "tokenId"],
+    ["NETSUITE_TOKEN_SECRET", "tokenSecret"],
+  ] as const;
+
+  const missing = required
+    .filter(([envVar]) => !process.env[envVar])
+    .map(([envVar]) => envVar);
+
+  if (missing.length > 0) {
+    console.error(
+      `Missing required environment variables:\n${missing.map((v) => `  - ${v}`).join("\n")}`,
+    );
+    process.exit(1);
+  }
+
+  return {
+    accountId: process.env.NETSUITE_ACCOUNT_ID!,
+    consumerKey: process.env.NETSUITE_CONSUMER_KEY!,
+    consumerSecret: process.env.NETSUITE_CONSUMER_SECRET!,
+    tokenId: process.env.NETSUITE_TOKEN_ID!,
+    tokenSecret: process.env.NETSUITE_TOKEN_SECRET!,
+  };
+}
+
+class NetSuiteServer {
+  private server: Server;
+  private client: NetSuiteClient;
+
+  constructor(config: NetSuiteConfig) {
+    this.client = new NetSuiteClient(config);
+
+    this.server = new Server(
+      {
+        name: "netsuite-mcp",
+        version: "0.1.0",
+      },
+      {
+        capabilities: {
+          tools: {},
+        },
+      },
+    );
+
+    this.setupHandlers();
+    this.setupErrorHandling();
+  }
+
+  private setupHandlers(): void {
+    // List available tools
+    this.server.setRequestHandler(ListToolsRequestSchema, async () => ({
+      tools: Object.entries(toolSchemas).map(([name, schema]) => ({
+        name,
+        description: schema.description,
+        inputSchema: schema.inputSchema,
+      })),
+    }));
+
+    // Dispatch tool calls
+    const toolHandlers: Record<
+      string,
+      (client: NetSuiteClient, args: Record<string, unknown>) => Promise<ToolResponse>
+    > = {
+      manage_netsuite_record: handleRecordRequest,
+      run_suiteql: handleQueryRequest,
+      manage_saved_search: handleSearchRequest,
+      get_record_metadata: handleMetadataRequest,
+    };
+
+    this.server.setRequestHandler(CallToolRequestSchema, async (request) => {
+      const { name, arguments: args } = request.params;
+      const handler = toolHandlers[name];
+
+      if (!handler) {
+        return {
+          content: [{ type: "text", text: `Unknown tool: ${name}` }],
+          isError: true,
+        };
+      }
+
+      try {
+        return await handler(this.client, args || {});
+      } catch (error) {
+        if (error instanceof NetSuiteError) {
+          return {
+            content: [
+              {
+                type: "text",
+                text: formatNetSuiteError(error),
+              },
+            ],
+            isError: true,
+          };
+        }
+
+        const message =
+          error instanceof Error ? error.message : String(error);
+        return {
+          content: [{ type: "text", text: `Error: ${message}` }],
+          isError: true,
+        };
+      }
+    });
+  }
+
+  private setupErrorHandling(): void {
+    this.server.onerror = (error) => {
+      console.error("[netsuite-mcp] Server error:", error);
+    };
+
+    process.on("SIGINT", async () => {
+      await this.server.close();
+      process.exit(0);
+    });
+  }
+
+  async run(): Promise<void> {
+    const transport = new StdioServerTransport();
+    await this.server.connect(transport);
+    console.error("[netsuite-mcp] Server started on stdio transport");
+  }
+}
+
+function formatNetSuiteError(error: NetSuiteError): string {
+  const lines = [`NetSuite API Error (${error.statusCode}): ${error.message}`];
+
+  switch (error.statusCode) {
+    case 400:
+      lines.push(
+        "Hint: Check field names and values. Use get_record_metadata to inspect valid fields.",
+      );
+      break;
+    case 401:
+      lines.push(
+        "Hint: Authentication failed. Verify your NETSUITE_* environment variables.",
+      );
+      break;
+    case 403:
+      lines.push(
+        "Hint: Permission denied. The integration role may lack access to this record type.",
+      );
+      break;
+    case 404:
+      lines.push(
+        "Hint: Record not found. Verify the record type and ID are correct.",
+      );
+      break;
+    case 429:
+      lines.push(
+        "Hint: Rate limited by NetSuite. Wait a moment and try again.",
+      );
+      break;
+  }
+
+  return lines.join("\n");
+}
+
+// --- Main ---
+
+const config = loadConfig();
+const server = new NetSuiteServer(config);
+server.run().catch((error) => {
+  console.error("[netsuite-mcp] Fatal error:", error);
+  process.exit(1);
+});
