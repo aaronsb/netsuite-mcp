@@ -1,6 +1,8 @@
 import { describe, it, expect } from "vitest";
-import { generateAuthHeader } from "../src/utils/oauth.js";
-import type { NetSuiteConfig } from "../src/types/index.js";
+
+import type { NetSuiteConfig } from "../types/index.js";
+
+import { generateAuthHeader } from "./oauth.js";
 
 const testConfig: NetSuiteConfig = {
   accountId: "12345_SB1",

@@ -1,30 +1,62 @@
 {
   "name": "@aaronsb/netsuite-mcp",
   "version": "0.1.0",
-  "description": "MCP server for NetSuite REST API and SuiteQL",
+  "mcpName": "io.github.aaronsb/netsuite",
+  "description": "Model Context Protocol (MCP) server for NetSuite — manage records and run SuiteQL via the SuiteTalk REST API",
   "type": "module",
-  "main": "build/index.js",
   "bin": {
     "netsuite-mcp": "build/index.js"
   },
-  "scripts": {
-    "build": "tsc",
-    "dev": "tsc --watch",
-    "start": "node build/index.js",
-    "test": "vitest"
+  "files": [
+    "build"
+  ],
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "netsuite",
+    "suitetalk",
+    "suiteql",
+    "erp",
+    "ai",
+    "claude",
+    "llm"
+  ],
+  "author": "aaronsb",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/aaronsb/netsuite-mcp.git"
+  },
+  "homepage": "https://github.com/aaronsb/netsuite-mcp#readme",
+  "bugs": {
+    "url": "https://github.com/aaronsb/netsuite-mcp/issues"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "build": "tsc",
+    "postbuild": "node --eval \"import('fs').then(fs => fs.chmodSync('build/index.js', '755'))\"",
+    "prepare": "npm run build",
+    "test": "vitest run",
+    "lint": "eslint --ext .ts src/",
+    "lint:fix": "eslint --ext .ts src/ --fix",
+    "watch": "tsc --watch",
+    "inspector": "npx @modelcontextprotocol/inspector build/index.js"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.27.1",
-    "oauth-1.0a": "^2.2.6",
-    "crypto-js": "^4.2.0"
+    "crypto-js": "^4.2.0",
+    "oauth-1.0a": "^2.2.6"
   },
   "devDependencies": {
-    "@types/node": "^22.0.0",
-    "typescript": "^5.7.0",
-    "vitest": "^3.0.0"
-  },
-  "license": "MIT"
+    "@types/crypto-js": "^4.2.2",
+    "@types/node": "^20.11.24",
+    "@typescript-eslint/eslint-plugin": "^7.18.0",
+    "@typescript-eslint/parser": "^7.18.0",
+    "eslint": "^8.57.0",
+    "eslint-plugin-import": "^2.32.0",
+    "typescript": "^5.9.3",
+    "vitest": "^4.0.18"
+  }
 }

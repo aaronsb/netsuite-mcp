@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { createRequire } from 'module';
 
 import { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
@@ -7,13 +8,13 @@ import {
   ListToolsRequestSchema,
 } from "@modelcontextprotocol/sdk/types.js";
 
-import type { NetSuiteConfig, ToolResponse } from "./types/index.js";
-import { toolSchemas } from "./schemas/tool-schemas.js";
 import { NetSuiteClient, NetSuiteError } from "./client/netsuite-client.js";
-import { handleRecordRequest } from "./handlers/record-handler.js";
-import { handleQueryRequest } from "./handlers/query-handler.js";
-import { handleSearchRequest } from "./handlers/search-handler.js";
 import { handleMetadataRequest } from "./handlers/metadata-handler.js";
+import { handleQueryRequest } from "./handlers/query-handler.js";
+import { handleRecordRequest } from "./handlers/record-handler.js";
+import { handleSearchRequest } from "./handlers/search-handler.js";
+import { toolSchemas } from "./schemas/tool-schemas.js";
+import type { NetSuiteConfig, ToolResponse } from "./types/index.js";
 
 function loadConfig(): NetSuiteConfig {
   const required = [
@@ -44,6 +45,10 @@ function loadConfig(): NetSuiteConfig {
   };
 }
 
+const require = createRequire(import.meta.url);
+let version = '0.0.0';
+try { version = require('../package.json').version; } catch { /* MCPB bundle — version unavailable */ }
+
 class NetSuiteServer {
   private server: Server;
   private client: NetSuiteClient;
@@ -54,7 +59,7 @@ class NetSuiteServer {
     this.server = new Server(
       {
         name: "netsuite-mcp",
-        version: "0.1.0",
+        version,
       },
       {
         capabilities: {

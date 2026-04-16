@@ -1,0 +1,54 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.aaronsb/netsuite",
+  "description": "MCP server for NetSuite — manage records, run SuiteQL, and execute saved searches via the SuiteTalk REST API",
+  "title": "NetSuite",
+  "websiteUrl": "https://github.com/aaronsb/netsuite-mcp#readme",
+  "repository": {
+    "url": "https://github.com/aaronsb/netsuite-mcp",
+    "source": "github"
+  },
+  "version": "0.1.0",
+  "packages": [
+    {
+      "registryType": "npm",
+      "registryBaseUrl": "https://registry.npmjs.org",
+      "identifier": "@aaronsb/netsuite-mcp",
+      "version": "0.1.0",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "NETSUITE_ACCOUNT_ID",
+          "description": "NetSuite account ID (e.g., 1234567 or 1234567_SB1 for sandbox)",
+          "isRequired": true
+        },
+        {
+          "name": "NETSUITE_CONSUMER_KEY",
+          "description": "OAuth 1.0 consumer key from your integration record",
+          "isRequired": true,
+          "isSecret": true
+        },
+        {
+          "name": "NETSUITE_CONSUMER_SECRET",
+          "description": "OAuth 1.0 consumer secret from your integration record",
+          "isRequired": true,
+          "isSecret": true
+        },
+        {
+          "name": "NETSUITE_TOKEN_ID",
+          "description": "OAuth 1.0 token ID from your access token",
+          "isRequired": true,
+          "isSecret": true
+        },
+        {
+          "name": "NETSUITE_TOKEN_SECRET",
+          "description": "OAuth 1.0 token secret from your access token",
+          "isRequired": true,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}

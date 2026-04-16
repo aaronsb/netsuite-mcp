@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { toolSchemas } from "../src/schemas/tool-schemas.js";
+
+import { toolSchemas } from "./tool-schemas.js";
 
 describe("toolSchemas", () => {
   it("defines all expected tools", () => {

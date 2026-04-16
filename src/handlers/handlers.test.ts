@@ -1,9 +1,11 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
-import { handleRecordRequest } from "../src/handlers/record-handler.js";
-import { handleQueryRequest } from "../src/handlers/query-handler.js";
-import { handleSearchRequest } from "../src/handlers/search-handler.js";
-import { handleMetadataRequest } from "../src/handlers/metadata-handler.js";
-import type { NetSuiteClient } from "../src/client/netsuite-client.js";
+import { describe, it, expect, vi } from "vitest";
+
+import type { NetSuiteClient } from "../client/netsuite-client.js";
+
+import { handleMetadataRequest } from "./metadata-handler.js";
+import { handleQueryRequest } from "./query-handler.js";
+import { handleRecordRequest } from "./record-handler.js";
+import { handleSearchRequest } from "./search-handler.js";
 
 function mockClient(overrides: Partial<NetSuiteClient> = {}): NetSuiteClient {
   return {

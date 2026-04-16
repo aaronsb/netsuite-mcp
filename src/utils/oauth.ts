@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+
 import type { NetSuiteConfig } from "../types/index.js";
 
 interface OAuthParams {

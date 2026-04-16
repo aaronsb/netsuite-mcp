@@ -1,0 +1,103 @@
+{
+  "manifest_version": "0.3",
+  "name": "netsuite-mcp",
+  "display_name": "NetSuite",
+  "version": "0.1.0",
+  "description": "Manage NetSuite records, run SuiteQL queries, and execute saved searches via the SuiteTalk REST API",
+  "author": {
+    "name": "aaronsb",
+    "url": "https://github.com/aaronsb"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/aaronsb/netsuite-mcp.git"
+  },
+  "homepage": "https://github.com/aaronsb/netsuite-mcp#readme",
+  "support": "https://github.com/aaronsb/netsuite-mcp/issues",
+  "license": "MIT",
+  "keywords": [
+    "netsuite",
+    "suitetalk",
+    "suiteql",
+    "erp",
+    "rest-api"
+  ],
+  "server": {
+    "type": "node",
+    "entry_point": "server/index.js",
+    "mcp_config": {
+      "command": "node",
+      "args": [
+        "${__dirname}/server/index.js"
+      ],
+      "env": {
+        "NETSUITE_ACCOUNT_ID": "${user_config.netsuite_account_id}",
+        "NETSUITE_CONSUMER_KEY": "${user_config.netsuite_consumer_key}",
+        "NETSUITE_CONSUMER_SECRET": "${user_config.netsuite_consumer_secret}",
+        "NETSUITE_TOKEN_ID": "${user_config.netsuite_token_id}",
+        "NETSUITE_TOKEN_SECRET": "${user_config.netsuite_token_secret}"
+      }
+    }
+  },
+  "tools": [
+    {
+      "name": "manage_netsuite_record",
+      "description": "Get, create, update, delete, or list NetSuite records via the SuiteTalk REST API"
+    },
+    {
+      "name": "run_suiteql",
+      "description": "Execute a SuiteQL query against the NetSuite database"
+    },
+    {
+      "name": "manage_saved_search",
+      "description": "Execute or manage NetSuite saved searches"
+    },
+    {
+      "name": "get_record_metadata",
+      "description": "Get metadata for a NetSuite record type — fields, sublists, and relationships"
+    }
+  ],
+  "user_config": {
+    "netsuite_account_id": {
+      "type": "string",
+      "title": "NetSuite Account ID",
+      "description": "Your NetSuite account ID (e.g., 1234567 or 1234567_SB1 for sandbox)",
+      "required": true
+    },
+    "netsuite_consumer_key": {
+      "type": "string",
+      "title": "OAuth Consumer Key",
+      "description": "Consumer key from your NetSuite integration record",
+      "sensitive": true,
+      "required": true
+    },
+    "netsuite_consumer_secret": {
+      "type": "string",
+      "title": "OAuth Consumer Secret",
+      "description": "Consumer secret from your NetSuite integration record",
+      "sensitive": true,
+      "required": true
+    },
+    "netsuite_token_id": {
+      "type": "string",
+      "title": "OAuth Token ID",
+      "description": "Token ID from your NetSuite access token",
+      "sensitive": true,
+      "required": true
+    },
+    "netsuite_token_secret": {
+      "type": "string",
+      "title": "OAuth Token Secret",
+      "description": "Token secret from your NetSuite access token",
+      "sensitive": true,
+      "required": true
+    }
+  },
+  "compatibility": {
+    "platforms": [
+      "darwin",
+      "win32",
+      "linux"
+    ]
+  }
+}

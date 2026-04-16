@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { formatPaginationInfo, buildQueryParams } from "../src/utils/pagination.js";
+
+import { formatPaginationInfo, buildQueryParams } from "./pagination.js";
 
 describe("formatPaginationInfo", () => {
   it("formats basic pagination info", () => {
