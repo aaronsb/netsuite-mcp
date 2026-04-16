@@ -1,6 +1,6 @@
 {
   "name": "@aaronsb/netsuite-mcp",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "mcpName": "io.github.aaronsb/netsuite",
   "description": "Model Context Protocol (MCP) server for NetSuite — manage records and run SuiteQL via the SuiteTalk REST API",
   "type": "module",
