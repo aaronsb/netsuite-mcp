@@ -71,6 +71,16 @@ describe("CapabilitiesProvider", () => {
     expect(cap.notes.join(" ")).toMatch(/Could not list record types/);
   });
 
+  it("falls back to common types when the catalog has no named entries", async () => {
+    const client = mockClient({
+      listRecordTypes: vi.fn().mockResolvedValue({ items: [{ href: "/x" }, {}] }),
+    });
+    const cap = await new CapabilitiesProvider(client, "acct").get(1000);
+
+    expect(cap.recordTypes.map((r) => r.name)).toEqual([...COMMON_RECORD_TYPES]);
+    expect(cap.notes.join(" ")).toMatch(/no usable entries/);
+  });
+
   it("degrades to empty saved searches without throwing", async () => {
     const client = mockClient({
       listSavedSearches: vi.fn().mockRejectedValue(new Error("no access")),

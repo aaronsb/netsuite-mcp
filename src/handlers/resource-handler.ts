@@ -62,10 +62,22 @@ function parseFieldsUri(uri: string): string | null {
   if (!uri.startsWith(FIELDS_PREFIX) || !uri.endsWith(FIELDS_SUFFIX)) {
     return null;
   }
-  const inner = uri.slice(FIELDS_PREFIX.length, -FIELDS_SUFFIX.length);
-  // Single path segment only; reject empties and nested paths.
-  if (!inner || inner.includes("/")) return null;
-  return decodeURIComponent(inner);
+  const raw = uri.slice(FIELDS_PREFIX.length, -FIELDS_SUFFIX.length);
+  if (!raw) return null;
+
+  let recordType: string;
+  try {
+    recordType = decodeURIComponent(raw);
+  } catch {
+    return null; // malformed percent-encoding
+  }
+
+  // Validate AFTER decoding: record types are strict identifiers, so a
+  // percent-encoded separator (e.g. `%2F`) or dot-segment cannot smuggle extra
+  // path segments into the metadata-catalog REST path. getMetadata interpolates
+  // this value unescaped and does not sanitize it itself.
+  if (!/^[A-Za-z0-9_]+$/.test(recordType)) return null;
+  return recordType;
 }
 
 function renderFields(

@@ -53,7 +53,8 @@ async function handleList(
     const first = result.items[0];
     steps.push({
       tool: "manage_saved_search",
-      description: `Run a saved search by ID (e.g. "${first.title ?? first.id}")`,
+      // `||` (not `??`) so a blank title falls back to the id, not "".
+      description: `Run a saved search by ID (e.g. "${first.title || first.id}")`,
       example: { operation: "run", id: String(first.id) },
     });
   }
@@ -100,5 +101,14 @@ async function handleRun(
     }
   }
 
-  return { content: [{ type: "text", text: lines.join("\n") }] };
+  const steps: NextStep[] = [];
+  if (result.hasMore) {
+    steps.push({
+      tool: "manage_saved_search",
+      description: "Fetch the next page of results",
+      example: { operation: "run", id, offset: offset + result.count },
+    });
+  }
+
+  return { content: [{ type: "text", text: withSteps(lines.join("\n"), steps) }] };
 }

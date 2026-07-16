@@ -17,7 +17,6 @@ import type { NetSuiteClient } from "../client/netsuite-client.js";
 /** A NetSuite record type the connection can reach. */
 export interface DiscoveredRecordType {
   name: string;
-  href?: string;
 }
 
 /** A public saved search discovered via SuiteQL. */
@@ -78,10 +77,14 @@ export class CapabilitiesProvider {
     if (!force && this.cache && now - this.cache.discoveredAt < CACHE_TTL_MS) {
       return this.cache;
     }
-    // Coalesce concurrent callers onto a single discovery run.
-    if (!this.inflight) {
-      this.inflight = this.discover(now).finally(() => {
-        this.inflight = null;
+    // Coalesce concurrent callers onto a single discovery run — but a forced
+    // refresh must start its own run rather than join an in-flight non-forced one.
+    if (force || !this.inflight) {
+      const run = this.discover(now);
+      this.inflight = run;
+      // Only clear if we're still the current run (a later force may have replaced us).
+      run.finally(() => {
+        if (this.inflight === run) this.inflight = null;
       });
     }
     this.cache = await this.inflight;
@@ -91,8 +94,11 @@ export class CapabilitiesProvider {
   private async discover(now: number): Promise<Capabilities> {
     const notes: string[] = [];
 
-    const recordTypes = await this.discoverRecordTypes(notes);
-    const savedSearches = await this.discoverSavedSearches(notes);
+    // The two calls are independent; run them concurrently to halve cold-cache latency.
+    const [recordTypes, savedSearches] = await Promise.all([
+      this.discoverRecordTypes(notes),
+      this.discoverSavedSearches(notes),
+    ]);
 
     return {
       accountId: this.accountId,
@@ -108,16 +114,15 @@ export class CapabilitiesProvider {
   ): Promise<DiscoveredRecordType[]> {
     try {
       const catalog = await this.client.listRecordTypes();
-      const items = catalog.items as
-        | Array<{ name?: string; href?: string }>
-        | undefined;
-      if (items?.length) {
-        return items
-          .filter((i) => i.name)
-          .map((i) => ({ name: i.name as string, href: i.href }));
+      const items = catalog.items as Array<{ name?: string }> | undefined;
+      const named = (items ?? [])
+        .filter((i) => i.name)
+        .map((i) => ({ name: i.name as string }));
+      if (named.length) {
+        return named;
       }
       notes.push(
-        "Record-type catalog returned no items; showing common types only.",
+        "Record-type catalog returned no usable entries; showing common types only.",
       );
     } catch (error) {
       notes.push(

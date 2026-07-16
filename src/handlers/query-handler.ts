@@ -51,7 +51,9 @@ export async function handleQueryRequest(
     steps.push({
       tool: "run_suiteql",
       description: "Fetch the next page",
-      example: { query, limit, offset: offset + result.count },
+      // Echo the effective page size (runSuiteQL caps limit at 1000) so the
+      // suggested offset stride matches the count the page actually advanced by.
+      example: { query, limit: Math.min(limit, 1000), offset: offset + result.count },
     });
   }
 

@@ -75,4 +75,25 @@ describe("readResource", () => {
       readResource("netsuite://records/a/b/fields", provider(client), client, 1000),
     ).rejects.toThrow(/Unknown resource URI/);
   });
+
+  it("rejects a percent-encoded path-traversal attempt", async () => {
+    const client = mockClient();
+    await expect(
+      readResource(
+        "netsuite://records/..%2F..%2Fadmin/fields",
+        provider(client),
+        client,
+        1000,
+      ),
+    ).rejects.toThrow(/Unknown resource URI/);
+    expect(client.getMetadata).not.toHaveBeenCalled();
+  });
+
+  it("rejects malformed percent-encoding without throwing a URIError", async () => {
+    const client = mockClient();
+    await expect(
+      readResource("netsuite://records/%/fields", provider(client), client, 1000),
+    ).rejects.toThrow(/Unknown resource URI/);
+    expect(client.getMetadata).not.toHaveBeenCalled();
+  });
 });
