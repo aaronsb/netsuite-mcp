@@ -1,5 +1,7 @@
 import type { NetSuiteClient } from "../client/netsuite-client.js";
 import type { ToolResponse } from "../types/index.js";
+import type { NextStep } from "../utils/next-steps.js";
+import { withSteps } from "../utils/next-steps.js";
 import { formatPaginationInfo } from "../utils/pagination.js";
 
 export async function handleSearchRequest(
@@ -41,15 +43,22 @@ async function handleList(
   lines.push(formatPaginationInfo(result.offset, result.count, result.totalResults, result.hasMore));
   lines.push("---");
 
+  const steps: NextStep[] = [];
   if (result.items.length === 0) {
     lines.push("No saved searches found.");
   } else {
     for (const search of result.items) {
       lines.push(`#${search.id} | ${search.title} | ${search.recordtype || "N/A"}`);
     }
+    const first = result.items[0];
+    steps.push({
+      tool: "manage_saved_search",
+      description: `Run a saved search by ID (e.g. "${first.title ?? first.id}")`,
+      example: { operation: "run", id: String(first.id) },
+    });
   }
 
-  return { content: [{ type: "text", text: lines.join("\n") }] };
+  return { content: [{ type: "text", text: withSteps(lines.join("\n"), steps) }] };
 }
 
 async function handleRun(

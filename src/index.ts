@@ -5,13 +5,22 @@ import { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import {
   CallToolRequestSchema,
+  ListResourcesRequestSchema,
+  ListResourceTemplatesRequestSchema,
   ListToolsRequestSchema,
+  ReadResourceRequestSchema,
 } from "@modelcontextprotocol/sdk/types.js";
 
+import { CapabilitiesProvider } from "./capabilities/discovery.js";
 import { NetSuiteClient, NetSuiteError } from "./client/netsuite-client.js";
 import { handleMetadataRequest } from "./handlers/metadata-handler.js";
 import { handleQueryRequest } from "./handlers/query-handler.js";
 import { handleRecordRequest } from "./handlers/record-handler.js";
+import {
+  listResources,
+  listResourceTemplates,
+  readResource,
+} from "./handlers/resource-handler.js";
 import { handleSearchRequest } from "./handlers/search-handler.js";
 import { toolSchemas } from "./schemas/tool-schemas.js";
 import type { NetSuiteConfig, ToolResponse } from "./types/index.js";
@@ -52,9 +61,11 @@ try { version = require('../package.json').version; } catch { /* MCPB bundle —
 class NetSuiteServer {
   private server: Server;
   private client: NetSuiteClient;
+  private capabilities: CapabilitiesProvider;
 
   constructor(config: NetSuiteConfig) {
     this.client = new NetSuiteClient(config);
+    this.capabilities = new CapabilitiesProvider(this.client, config.accountId);
 
     this.server = new Server(
       {
@@ -64,11 +75,13 @@ class NetSuiteServer {
       {
         capabilities: {
           tools: {},
+          resources: {},
         },
       },
     );
 
     this.setupHandlers();
+    this.setupResourceHandlers();
     this.setupErrorHandling();
   }
 
@@ -129,6 +142,22 @@ class NetSuiteServer {
     });
   }
 
+  private setupResourceHandlers(): void {
+    this.server.setRequestHandler(ListResourcesRequestSchema, async () => ({
+      resources: listResources(),
+    }));
+
+    this.server.setRequestHandler(
+      ListResourceTemplatesRequestSchema,
+      async () => ({ resourceTemplates: listResourceTemplates() }),
+    );
+
+    this.server.setRequestHandler(ReadResourceRequestSchema, async (request) => {
+      const { uri } = request.params;
+      return readResource(uri, this.capabilities, this.client, Date.now());
+    });
+  }
+
   private setupErrorHandling(): void {
     this.server.onerror = (error) => {
       console.error("[netsuite-mcp] Server error:", error);
@@ -144,6 +173,18 @@ class NetSuiteServer {
     const transport = new StdioServerTransport();
     await this.server.connect(transport);
     console.error("[netsuite-mcp] Server started on stdio transport");
+
+    // Warm the capabilities cache in the background so the first read of
+    // netsuite://capabilities is instant. Best-effort — failures are surfaced
+    // in the resource document, not fatal to startup.
+    this.capabilities.get(Date.now()).then(
+      (cap) =>
+        console.error(
+          `[netsuite-mcp] Discovered ${cap.recordTypes.length} record types, ` +
+            `${cap.savedSearches.length} saved searches`,
+        ),
+      (error) => console.error("[netsuite-mcp] Capability warm-up failed:", error),
+    );
   }
 }
 
