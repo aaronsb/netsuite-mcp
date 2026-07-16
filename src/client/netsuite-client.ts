@@ -243,6 +243,9 @@ export class NetSuiteClient {
   ): Promise<SuiteQLResponse> {
     let query = `SELECT id, title, recordtype FROM savedsearch WHERE isPublic = 'T'`;
     if (recordType) {
+      // recordType is interpolated into the query text, so it must be a
+      // strict identifier — never free-form SuiteQL. See assertIdentifier.
+      assertIdentifier(recordType, "recordType");
       query += ` AND recordtype = '${recordType}'`;
     }
     query += ` ORDER BY title`;
@@ -254,9 +257,28 @@ export class NetSuiteClient {
     limit = 100,
     offset = 0,
   ): Promise<SuiteQLResponse> {
+    // id is interpolated into the BUILTIN.RESULT_SET() call, so it must be a
+    // strict identifier (numeric internal ID or scriptid), never free-form SuiteQL.
+    assertIdentifier(id, "id");
     // Saved searches are accessed via SuiteQL BUILTIN function
     const query = `SELECT * FROM (BUILTIN.RESULT_SET('${id}'))`;
     return this.runSuiteQL(query, limit, offset);
+  }
+}
+
+/**
+ * Guards values that are interpolated into SuiteQL query text (saved-search
+ * record types and IDs). These are identifiers, not query fragments, so we
+ * reject anything outside a conservative allowlist to prevent SuiteQL
+ * injection. NetSuite internal IDs are numeric and scriptids are of the form
+ * `customsearch_my_search`, so `[A-Za-z0-9_]` covers legitimate values.
+ */
+function assertIdentifier(value: string, field: string): void {
+  if (!/^[A-Za-z0-9_]+$/.test(value)) {
+    throw new NetSuiteError(
+      `Invalid ${field}: "${value}". Only letters, digits, and underscores are allowed.`,
+      400,
+    );
   }
 }
 

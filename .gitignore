@@ -20,6 +20,9 @@ yarn-error.log*
 .env*
 !.env.example
 
+# Local MCP client config (may contain live credentials)
+.mcp.json
+
 # IDE files
 .vscode/
 .idea/
