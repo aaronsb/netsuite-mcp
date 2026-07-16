@@ -1,5 +1,7 @@
 node_modules/
 build/
+dist-mcpb/
+*.mcpb
 *.tsbuildinfo
 .env
 .env.*

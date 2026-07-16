@@ -1,6 +1,6 @@
 {
   "name": "@aaronsb/netsuite-mcp",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "MCP server for NetSuite REST API and SuiteQL",
   "type": "module",
   "main": "build/index.js",
@@ -11,20 +11,20 @@
     "build": "tsc",
     "dev": "tsc --watch",
     "start": "node build/index.js",
-    "test": "vitest"
+    "lint": "tsc --noEmit",
+    "test": "vitest",
+    "test:run": "vitest run"
   },
   "engines": {
     "node": ">=20"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.27.1",
-    "oauth-1.0a": "^2.2.6",
-    "crypto-js": "^4.2.0"
+    "@modelcontextprotocol/sdk": "^1.29.0"
   },
   "devDependencies": {
-    "@types/node": "^22.0.0",
-    "typescript": "^5.7.0",
-    "vitest": "^3.0.0"
+    "@types/node": "^26.0.0",
+    "typescript": "^5.9.0",
+    "vitest": "^4.0.0"
   },
   "license": "MIT"
 }

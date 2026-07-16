@@ -1,4 +1,4 @@
-.PHONY: build test dev clean install lint start help
+.PHONY: build test dev clean install lint start help mcpb
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-15s\033[0m %s\n", $$1, $$2}'
@@ -18,8 +18,11 @@ test: ## Run unit tests
 test-watch: ## Run tests in watch mode
 	npx vitest
 
+mcpb: ## Build the .mcpb bundle (production deps only)
+	bash scripts/build-mcpb.sh
+
 clean: ## Remove build artifacts
-	rm -rf build node_modules/.cache
+	rm -rf build node_modules/.cache dist-mcpb *.mcpb
 
 distclean: clean ## Remove build artifacts and node_modules
 	rm -rf node_modules

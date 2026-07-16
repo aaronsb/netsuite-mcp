@@ -1,0 +1,92 @@
+{
+  "manifest_version": "0.2",
+  "name": "netsuite-mcp",
+  "display_name": "NetSuite",
+  "version": "0.2.0",
+  "description": "MCP server for the NetSuite SuiteTalk REST API and SuiteQL.",
+  "long_description": "Query and manage NetSuite records, run SuiteQL, execute saved searches, and inspect record metadata through the SuiteTalk REST API. Authenticates with token-based authentication (TBA) using OAuth 1.0a HMAC-SHA256.",
+  "author": {
+    "name": "Aaron Bockelie"
+  },
+  "homepage": "https://github.com/aaronsb/netsuite-mcp",
+  "documentation": "https://github.com/aaronsb/netsuite-mcp#readme",
+  "support": "https://github.com/aaronsb/netsuite-mcp/issues",
+  "license": "MIT",
+  "keywords": ["netsuite", "suiteql", "suitetalk", "erp", "mcp"],
+  "server": {
+    "type": "node",
+    "entry_point": "build/index.js",
+    "mcp_config": {
+      "command": "node",
+      "args": ["${__dirname}/build/index.js"],
+      "env": {
+        "NETSUITE_ACCOUNT_ID": "${user_config.account_id}",
+        "NETSUITE_CONSUMER_KEY": "${user_config.consumer_key}",
+        "NETSUITE_CONSUMER_SECRET": "${user_config.consumer_secret}",
+        "NETSUITE_TOKEN_ID": "${user_config.token_id}",
+        "NETSUITE_TOKEN_SECRET": "${user_config.token_secret}"
+      }
+    }
+  },
+  "tools": [
+    {
+      "name": "manage_netsuite_record",
+      "description": "CRUD and transform operations on any NetSuite record type via the SuiteTalk REST API."
+    },
+    {
+      "name": "run_suiteql",
+      "description": "Execute a SuiteQL query with pagination."
+    },
+    {
+      "name": "manage_saved_search",
+      "description": "List and run NetSuite saved searches."
+    },
+    {
+      "name": "get_record_metadata",
+      "description": "Inspect record type field definitions and list available record types."
+    }
+  ],
+  "tools_generated": false,
+  "user_config": {
+    "account_id": {
+      "type": "string",
+      "title": "Account ID",
+      "description": "Your NetSuite account ID (e.g. 1234567 or 1234567_SB1 for a sandbox).",
+      "required": true
+    },
+    "consumer_key": {
+      "type": "string",
+      "title": "Consumer Key",
+      "description": "Integration record consumer key.",
+      "required": true,
+      "sensitive": true
+    },
+    "consumer_secret": {
+      "type": "string",
+      "title": "Consumer Secret",
+      "description": "Integration record consumer secret.",
+      "required": true,
+      "sensitive": true
+    },
+    "token_id": {
+      "type": "string",
+      "title": "Token ID",
+      "description": "Access token ID from the token-based authentication (TBA) access token.",
+      "required": true,
+      "sensitive": true
+    },
+    "token_secret": {
+      "type": "string",
+      "title": "Token Secret",
+      "description": "Access token secret from the token-based authentication (TBA) access token.",
+      "required": true,
+      "sensitive": true
+    }
+  },
+  "compatibility": {
+    "platforms": ["darwin", "linux", "win32"],
+    "runtimes": {
+      "node": ">=20"
+    }
+  }
+}
