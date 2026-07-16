@@ -2,7 +2,9 @@ export const toolSchemas = {
   manage_netsuite_record: {
     description:
       "Manage NetSuite records (customers, invoices, sales orders, etc.). " +
-      "Supports CRUD operations on any record type via the SuiteTalk REST API.",
+      "Supports CRUD operations on any record type via the SuiteTalk REST API. " +
+      "Before probing, read the `netsuite://capabilities` resource for available " +
+      "record types, and `netsuite://records/{recordType}/fields` for a type's fields.",
     inputSchema: {
       type: "object" as const,
       properties: {
@@ -61,7 +63,9 @@ export const toolSchemas = {
   run_suiteql: {
     description:
       "Execute a SuiteQL query against NetSuite. SuiteQL is a SQL-92 based query language " +
-      "that supports joins, aggregations, and complex filters across all NetSuite record types.",
+      "that supports joins, aggregations, and complex filters across all NetSuite record types. " +
+      "Read `netsuite://capabilities` first for available tables, and " +
+      "`netsuite://records/{recordType}/fields` for a record type's columns.",
     inputSchema: {
       type: "object" as const,
       properties: {
@@ -86,7 +90,8 @@ export const toolSchemas = {
   manage_saved_search: {
     description:
       "List or run NetSuite saved searches. Saved searches are pre-configured queries " +
-      "that can be executed to retrieve filtered and formatted results.",
+      "that can be executed to retrieve filtered and formatted results. " +
+      "`netsuite://capabilities` already lists discovered public saved searches with their IDs.",
     inputSchema: {
       type: "object" as const,
       properties: {
@@ -119,7 +124,8 @@ export const toolSchemas = {
   get_record_metadata: {
     description:
       "Get metadata about NetSuite record types including field definitions, " +
-      "sublists, and field types. Useful for understanding record structure before creating or querying records.",
+      "sublists, and field types. Useful for understanding record structure before creating or querying records. " +
+      "For routine field lookups prefer reading the `netsuite://records/{recordType}/fields` resource.",
     inputSchema: {
       type: "object" as const,
       properties: {

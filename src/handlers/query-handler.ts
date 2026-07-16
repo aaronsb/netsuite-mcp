@@ -1,5 +1,7 @@
 import type { NetSuiteClient } from "../client/netsuite-client.js";
 import type { ToolResponse } from "../types/index.js";
+import type { NextStep } from "../utils/next-steps.js";
+import { withSteps } from "../utils/next-steps.js";
 import { formatPaginationInfo } from "../utils/pagination.js";
 
 export async function handleQueryRequest(
@@ -44,5 +46,16 @@ export async function handleQueryRequest(
     lines.push(values.join(" | "));
   }
 
-  return { content: [{ type: "text", text: lines.join("\n") }] };
+  const steps: NextStep[] = [];
+  if (result.hasMore) {
+    steps.push({
+      tool: "run_suiteql",
+      description: "Fetch the next page",
+      // Echo the effective page size (runSuiteQL caps limit at 1000) so the
+      // suggested offset stride matches the count the page actually advanced by.
+      example: { query, limit: Math.min(limit, 1000), offset: offset + result.count },
+    });
+  }
+
+  return { content: [{ type: "text", text: withSteps(lines.join("\n"), steps) }] };
 }
